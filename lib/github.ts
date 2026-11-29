@@ -5,6 +5,20 @@
 const REPO = process.env.GITHUB_REPO?.trim() || "J1212-pro/mayowa"
 const BRANCH = process.env.GITHUB_BRANCH?.trim() || "master"
 
+/** Non-secret description of the saved token, to spot copy/paste mistakes. */
+export function tokenSummary(): string {
+  const raw = process.env.GITHUB_TOKEN || ""
+  const t = raw.trim()
+  const kind = t.startsWith("github_pat_") ? "starts with github_pat_" : t.startsWith("ghp_") ? "starts with ghp_" : "unexpected start"
+  const extras = [
+    /["']/.test(t) && "has quote marks",
+    /\s/.test(t) && "has spaces inside",
+    raw !== t && "has spaces at the ends",
+    /^GITHUB_TOKEN/i.test(t) && "includes the name GITHUB_TOKEN",
+  ].filter(Boolean)
+  return `${t.length} characters, ${kind}${extras.length ? ", " + extras.join(", ") : ""}`
+}
+
 export function hasGithub(): boolean {
   return !!process.env.GITHUB_TOKEN?.trim()
 }
@@ -71,7 +85,8 @@ export async function githubPutFile(repoPath: string, bytes: Buffer, message: st
   })
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
-    throw new Error(`GitHub save failed (${res.status}): ${data?.message || "unknown error"}`)
+    const hint = res.status === 401 ? ` [Key check: ${tokenSummary()}]` : ""
+    throw new Error(`GitHub save failed (${res.status}): ${data?.message || "unknown error"}${hint}`)
   }
 }
 
