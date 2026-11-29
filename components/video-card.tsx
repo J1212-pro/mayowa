@@ -1,7 +1,96 @@
 "use client"
 
 import Image from "next/image"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+
+const YT_ORIGIN = "https://www.youtube-nocookie.com"
+
+function PlayBadge() {
+  return (
+    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black shadow-lg transition group-hover/player:bg-brand group-hover/player:text-white">
+      <svg viewBox="0 0 24 24" className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+    </span>
+  )
+}
+
+/**
+ * YouTube in its official "no controls" mode. The iframe ignores the mouse so
+ * YouTube's hover bars never appear; our own overlay is the only control and
+ * drives the player through YouTube's iframe API messages. Loops so the
+ * end-of-video screen never shows.
+ */
+function CleanYouTubePlayer({ id, title }: { id: string; title: string }) {
+  const frame = useRef<HTMLIFrameElement>(null)
+  const [playing, setPlaying] = useState(true)
+  const params = new URLSearchParams({
+    autoplay: "1", playsinline: "1", controls: "0", rel: "0", fs: "0", disablekb: "1",
+    iv_load_policy: "3", loop: "1", playlist: id, enablejsapi: "1",
+  })
+  const send = (message: object) =>
+    frame.current?.contentWindow?.postMessage(JSON.stringify(message), YT_ORIGIN)
+
+  // Follow the real player state (autoplay can be blocked by the browser).
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== YT_ORIGIN || e.source !== frame.current?.contentWindow) return
+      try {
+        const data = typeof e.data === "string" ? JSON.parse(e.data) : e.data
+        const state = data?.info?.playerState ?? (data?.event === "onStateChange" ? data.info : undefined)
+        if (typeof state === "number") setPlaying(state === 1 || state === 3)
+      } catch {
+        // not a player message
+      }
+    }
+    window.addEventListener("message", onMessage)
+    return () => window.removeEventListener("message", onMessage)
+  }, [])
+
+  const toggle = () => {
+    send({ event: "command", func: playing ? "pauseVideo" : "playVideo", args: [] })
+    setPlaying(!playing)
+  }
+  return (
+    <>
+      <iframe
+        onLoad={() => send({ event: "listening", id })}
+        ref={frame}
+        src={`https://www.youtube-nocookie.com/embed/${id}?${params}`}
+        title={title}
+        className="pointer-events-none absolute inset-0 h-full w-full border-0"
+        allow="autoplay; encrypted-media"
+        referrerPolicy="strict-origin-when-cross-origin"
+        tabIndex={-1}
+      />
+      <button type="button" onClick={toggle} aria-label={`${playing ? "Pause" : "Play"} ${title}`}
+        className={`group/player absolute inset-0 flex items-center justify-center focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-brand ${playing ? "" : "bg-black/40"}`}>
+        {!playing && <PlayBadge />}
+      </button>
+    </>
+  )
+}
+
+/** Self-hosted video with no browser controls: tap to pause, tap to play. */
+function CleanFilePlayer({ src, poster, title, onError }: { src?: string; poster?: string; title: string; onError: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(true)
+  const toggle = () => {
+    const v = ref.current
+    if (!v) return
+    if (v.paused) void v.play()
+    else v.pause()
+  }
+  return (
+    <>
+      <video ref={ref} src={src} poster={poster} autoPlay loop playsInline preload="metadata"
+        aria-label={title} className="absolute inset-0 h-full w-full object-contain"
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={onError} />
+      <button type="button" onClick={toggle} aria-label={`${playing ? "Pause" : "Play"} ${title}`}
+        className={`group/player absolute inset-0 flex items-center justify-center focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-brand ${playing ? "" : "bg-black/40"}`}>
+        {!playing && <PlayBadge />}
+      </button>
+    </>
+  )
+}
 
 export type VideoCardItem = {
   id: string
@@ -24,18 +113,9 @@ export function VideoPreviewCard({ video, active, onPlay, onClose }: {
     <article className="group mb-5 break-inside-avoid overflow-hidden rounded-2xl border border-white/10 bg-neutral-900">
       <div className={`relative bg-black ${video.format === "short" ? "aspect-[9/16]" : "aspect-video"} ${active && video.youtubeId ? "min-h-[200px]" : ""}`}>
         {active ? video.youtubeId ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&playsinline=1&rel=0`}
-            title={video.title}
-            className="absolute inset-0 h-full w-full border-0"
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
+          <CleanYouTubePlayer id={video.youtubeId} title={video.title} />
         ) : (
-          <video src={video.src} poster={video.poster} controls autoPlay playsInline preload="none"
-            aria-label={video.title} className="absolute inset-0 h-full w-full object-contain"
-            onError={() => setFailed(true)} />
+          <CleanFilePlayer src={video.src} poster={video.poster} title={video.title} onError={() => setFailed(true)} />
         ) : (
           <button type="button" onClick={() => { setFailed(false); onPlay() }} aria-label={`Play ${video.title}`}
             className="absolute inset-0 block h-full w-full overflow-hidden text-left focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-brand">
