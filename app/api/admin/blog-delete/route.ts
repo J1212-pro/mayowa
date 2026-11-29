@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { isAdmin } from "@/lib/admin"
 import { blogDir, getPost, trashPost } from "@/lib/blog"
 import { hasBlobStore, listBlobs } from "@/lib/media"
+import { hasRedis, redis } from "@/lib/redis"
 
 export async function POST(req: Request) {
   if (!(await isAdmin())) {
@@ -24,6 +25,15 @@ export async function POST(req: Request) {
       await trashPost(current)
     } catch {
       return NextResponse.json({ error: "Could not back the post up before deleting. Nothing was deleted." }, { status: 500 })
+    }
+  }
+
+  let deletedDb = false
+  if (hasRedis()) {
+    try {
+      deletedDb = (await redis<number>(["HDEL", "blog:posts", slug])) > 0
+    } catch {
+      return NextResponse.json({ error: "Could not reach the blog database. Nothing was deleted." }, { status: 503 })
     }
   }
 
@@ -52,6 +62,15 @@ export async function POST(req: Request) {
       // Read-only on the host: this post ships inside the site code.
       localBuiltIn = true
     }
+  }
+
+  if (deletedDb && !deletedBlob && !deletedLocal) {
+    revalidatePath("/", "layout")
+    return NextResponse.json(
+      localBuiltIn
+        ? { ok: true, note: "Your edited version was removed; the original built-in post is showing again." }
+        : { ok: true },
+    )
   }
 
   if (!deletedBlob && !deletedLocal) {

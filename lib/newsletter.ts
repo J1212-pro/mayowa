@@ -1,6 +1,9 @@
 import fs from "fs"
 import path from "path"
 import { createHash } from "crypto"
+import { hasRedis, redis } from "@/lib/redis"
+
+const REDIS_SUBSCRIBERS = "newsletter:subscribers"
 
 export type Subscriber = { name: string; email: string; date: string }
 
@@ -20,7 +23,33 @@ function blobPath(): string {
   return `newsletter/subscribers-${key}.json`
 }
 
+/** Subscribers stored in the database (email -> JSON). */
+async function redisSubscribers(): Promise<Subscriber[]> {
+  const flat = (await redis<string[] | null>(["HGETALL", REDIS_SUBSCRIBERS])) || []
+  const subs: Subscriber[] = []
+  for (let i = 1; i < flat.length; i += 2) {
+    try {
+      const s = JSON.parse(flat[i])
+      if (s && typeof s.email === "string") subs.push(s)
+    } catch {
+      // skip a damaged record
+    }
+  }
+  return subs
+}
+
 export async function listSubscribers(): Promise<Subscriber[]> {
+  if (hasRedis()) {
+    // Database first; older signups still in Blob are merged in whenever Blob is readable.
+    const merged = new Map<string, Subscriber>()
+    for (const s of await listOlderSubscribers()) merged.set(s.email, s)
+    for (const s of await redisSubscribers()) merged.set(s.email, s)
+    return [...merged.values()].sort((a, b) => a.date.localeCompare(b.date))
+  }
+  return listOlderSubscribers()
+}
+
+async function listOlderSubscribers(): Promise<Subscriber[]> {
   if (hasBlob()) {
     try {
       const { head } = await import("@vercel/blob")
@@ -42,8 +71,15 @@ export async function listSubscribers(): Promise<Subscriber[]> {
 }
 
 export async function addSubscriber(name: string, email: string): Promise<{ added: boolean; total: number }> {
-  const subs = await listSubscribers()
   const normalized = email.trim().toLowerCase()
+  if (hasRedis()) {
+    const record: Subscriber = { name: name.trim().slice(0, 80), email: normalized, date: new Date().toISOString() }
+    // HSETNX only writes when the email is new, so duplicates are ignored atomically.
+    const added = (await redis<number>(["HSETNX", REDIS_SUBSCRIBERS, normalized, JSON.stringify(record)])) === 1
+    const total = await redis<number>(["HLEN", REDIS_SUBSCRIBERS])
+    return { added, total }
+  }
+  const subs = await listSubscribers()
   if (subs.some((s) => s.email === normalized)) {
     return { added: false, total: subs.length }
   }

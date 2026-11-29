@@ -1,6 +1,31 @@
 import fs from "fs"
 import path from "path"
 import { hasBlobStore, listBlobs } from "@/lib/media"
+import { hasRedis, redis } from "@/lib/redis"
+
+const REDIS_POSTS = "blog:posts"
+const REDIS_TRASH = "blog:trash"
+
+/** Posts stored in a Redis hash (slug -> JSON). Empty when Redis is not connected or unreachable. */
+async function redisHash(key: string): Promise<BlogPost[]> {
+  if (!hasRedis()) return []
+  try {
+    const flat = (await redis<string[] | null>(["HGETALL", key])) || []
+    const posts: BlogPost[] = []
+    for (let i = 1; i < flat.length; i += 2) {
+      try {
+        const post = JSON.parse(flat[i])
+        if (isPost(post)) posts.push(post)
+      } catch {
+        // skip a damaged record
+      }
+    }
+    return posts
+  } catch (err) {
+    console.error("Blog database read failed:", err)
+    return []
+  }
+}
 
 // Blog posts are JSON documents. They live in the Vercel Blob store when it's
 // configured (published instantly, no redeploy) and/or as files in public/blog
@@ -63,7 +88,8 @@ async function blobPosts(): Promise<BlogPost[]> {
 export async function listPosts(): Promise<BlogPost[]> {
   const merged = new Map<string, BlogPost>()
   for (const p of localPosts()) merged.set(p.slug, p)
-  for (const p of await blobPosts()) merged.set(p.slug, p) // blob wins on conflict
+  for (const p of await blobPosts()) merged.set(p.slug, p) // blob wins over built-in
+  for (const p of await redisHash(REDIS_POSTS)) merged.set(p.slug, p) // database wins over all
   return [...merged.values()].sort((a, b) => b.date.localeCompare(a.date))
 }
 
@@ -71,10 +97,12 @@ export async function getPost(slug: string): Promise<BlogPost | null> {
   return (await listPosts()).find((p) => p.slug === slug) ?? null
 }
 
-/** Publish a post: Blob store when configured (instant), else local file. */
+/** Publish a post: database when connected, else Blob store, else local file. */
 export async function savePost(post: BlogPost): Promise<void> {
   const json = JSON.stringify(post, null, 2)
-  if (hasBlobStore()) {
+  if (hasRedis()) {
+    await redis(["HSET", REDIS_POSTS, post.slug, json])
+  } else if (hasBlobStore()) {
     const { put } = await import("@vercel/blob")
     await put(`blog/${post.slug}.json`, json, {
       access: "public",
@@ -108,6 +136,7 @@ export function descriptionFromHtml(html: string): string {
 
 /** Remove a post's stored file (blob + local) without trashing it. Used when renaming. */
 export async function removePostFile(slug: string): Promise<void> {
+  if (hasRedis()) await redis(["HDEL", REDIS_POSTS, slug])
   if (hasBlobStore()) {
     const match = (await listBlobs("blog/")).find((b) => b.pathname === `blog/${slug}.json`)
     if (match) {
@@ -127,7 +156,9 @@ function localTrashDir() {
 
 export async function trashPost(post: BlogPost): Promise<void> {
   const json = JSON.stringify(post, null, 2)
-  if (hasBlobStore()) {
+  if (hasRedis()) {
+    await redis(["HSET", REDIS_TRASH, post.slug, json])
+  } else if (hasBlobStore()) {
     const { put } = await import("@vercel/blob")
     await put(`trash/blog/${post.slug}.json`, json, {
       access: "public",
@@ -142,7 +173,7 @@ export async function trashPost(post: BlogPost): Promise<void> {
 }
 
 export async function listTrashedPosts(): Promise<BlogPost[]> {
-  const posts: BlogPost[] = []
+  const posts: BlogPost[] = await redisHash(REDIS_TRASH)
   if (hasBlobStore()) {
     const blobs = (await listBlobs("trash/blog/")).filter((b) => b.pathname.endsWith(".json"))
     for (const b of blobs) {
@@ -150,7 +181,7 @@ export async function listTrashedPosts(): Promise<BlogPost[]> {
         const res = await fetch(b.url, { cache: "no-store" })
         if (!res.ok) continue
         const post = await res.json()
-        if (isPost(post)) posts.push(post)
+        if (isPost(post) && !posts.some((p) => p.slug === post.slug)) posts.push(post)
       } catch {
         // skip unreadable entries
       }
@@ -177,6 +208,7 @@ export async function restorePost(slug: string): Promise<BlogPost | null> {
   await savePost(post)
   // Remove the trash copy (best effort — the post is already restored).
   try {
+    if (hasRedis()) await redis(["HDEL", REDIS_TRASH, slug])
     if (hasBlobStore()) {
       const match = (await listBlobs("trash/blog/")).find((b) => b.pathname === `trash/blog/${slug}.json`)
       if (match) {
