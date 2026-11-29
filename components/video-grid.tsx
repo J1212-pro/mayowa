@@ -22,7 +22,7 @@ export function VideoGrid({ videos, youtubeVideos = [] }: { videos: Video[]; you
       </div>
       <a href={waHref("Hi Mayowa, I want videos like the ones in your portfolio")} target="_blank" rel="noopener"
         className="mt-3 flex items-center justify-between gap-6 rounded-2xl bg-brand px-6 py-7 font-semibold transition hover:bg-red-600">
-        <span>Want videos like these for your brand?<small className="mt-1 block text-sm font-normal opacity-85">First drafts in 48 hours.</small></span>
+        <span>Want videos like these for your brand?<small className="mt-1 block text-sm font-normal opacity-85">Delivery time agreed per project.</small></span>
         <span aria-hidden="true" className="text-3xl">→</span>
       </a>
     </div>

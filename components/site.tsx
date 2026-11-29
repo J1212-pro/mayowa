@@ -178,6 +178,21 @@ export function Nav({ active }: { active?: "portfolio" | "images" }) {
   )
 }
 
+export const ORDER_POLICIES = [
+  {
+    title: "Delivery time per project",
+    body: "Every project is different. We tell you exactly how many hours or days yours will take before we start.",
+  },
+  {
+    title: "No refunds",
+    body: "All payments are final. Please browse our portfolio first to make sure our style is right for you.",
+  },
+  {
+    title: "Our portfolio is our proof",
+    body: "The work on this site is our proof of work. If the style you want isn't there yet, ask us and we'll show you a matching example.",
+  },
+]
+
 export function CtaBand({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <section id="start" className="px-6 py-20">
@@ -208,6 +223,18 @@ export function CtaBand({ title, subtitle }: { title: string; subtitle: string }
         <p className="mt-6 text-sm text-neutral-500">
           WhatsApp &amp; calls: <a href={`tel:${PHONE}`} className="font-semibold text-neutral-950 hover:text-brand">{PHONE_DISPLAY}</a>
         </p>
+
+        <div className="mx-auto mt-10 max-w-3xl border-t border-neutral-200 pt-8 text-left">
+          <p className="text-center text-xs font-semibold uppercase tracking-wide text-neutral-500">Good to know before you order</p>
+          <dl className="mt-5 grid gap-5 sm:grid-cols-3">
+            {ORDER_POLICIES.map((p) => (
+              <div key={p.title}>
+                <dt className="font-semibold">{p.title}</dt>
+                <dd className="mt-1 text-sm text-neutral-600">{p.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </section>
   )

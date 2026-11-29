@@ -68,8 +68,8 @@ const steps = [
   },
   {
     n: "2",
-    title: "Review first drafts in 48h",
-    body: "You get the first batch: videos, images, or page designs. Mark what you like, cut what you don't.",
+    title: "Get your delivery time",
+    body: "We tell you exactly how many hours or days your project will take. Then you get the work: videos, images, or page designs.",
   },
   {
     n: "3",
@@ -80,7 +80,7 @@ const steps = [
 
 const stats = [
   { b: "30+", s: "ready-to-post creatives per brief" },
-  { b: "48h", s: "from brief to first drafts" },
+  { b: "Clear", s: "delivery time agreed before we start" },
   { b: "24", s: "image variants per campaign set" },
   { b: "100%", s: "human-reviewed before shipping" },
 ]
@@ -141,7 +141,7 @@ export default async function Home() {
                 {PHONE_DISPLAY}
               </a>
             </div>
-            <p className="mt-5 text-sm text-white/50">First drafts in 48 hours. Reply usually within the hour.</p>
+            <p className="mt-5 text-sm text-white/50">Delivery time agreed per project. Reply usually within the hour.</p>
           </div>
           <div className="relative flex items-end justify-center pb-16 md:pb-20">
             <HeroCharacter />
@@ -277,7 +277,7 @@ export default async function Home() {
 
       <CtaBand
         title="Your competitors post every day. Now you can too."
-        subtitle="Send one brief on WhatsApp and see first drafts in 48 hours. If you don't love them, you owe nothing."
+        subtitle="Send one brief on WhatsApp and we'll tell you exactly how long your project will take."
       />
 
       <Footer />
