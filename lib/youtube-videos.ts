@@ -3,6 +3,7 @@ import path from "path"
 import { githubDeleteFile, githubPutFile, githubReadJsonFiles, githubStorageEnabled } from "@/lib/github"
 import { isYouTubeId, isYouTubeVideo, type YouTubeVideo } from "@/lib/youtube"
 import { createYouTubeStorage, type YouTubeBackend } from "@/lib/youtube-storage"
+import { hasRedis, redis } from "@/lib/redis"
 
 const PREFIX = "youtube/"
 const REPO_DIR = "data/youtube-videos"
@@ -20,7 +21,39 @@ async function listYouTubeBlobs(prefix = PREFIX) {
   return blobs
 }
 
+const REDIS_KEY = "portfolio:youtube-videos"
+
+function redisBackend(): YouTubeBackend {
+  return {
+    name: "Upstash Redis",
+    list: async () => {
+      // HGETALL returns a flat [field, value, field, value, ...] list.
+      const flat = (await redis<string[] | null>(["HGETALL", REDIS_KEY])) || []
+      const videos: unknown[] = []
+      for (let i = 1; i < flat.length; i += 2) {
+        try { videos.push(JSON.parse(flat[i])) } catch { /* skip a damaged record */ }
+      }
+      return videos.filter(isYouTubeVideo)
+    },
+    save: async (video) => {
+      await redis(["HSET", REDIS_KEY, video.id, JSON.stringify(video)])
+    },
+    remove: async (id) => {
+      await redis(["HDEL", REDIS_KEY, id])
+    },
+  }
+}
+
 function storage() {
+  // Redis is connected through Vercel with no hand-pasted keys, so when it is
+  // available it is the only place links are saved and read. (Built-in links
+  // committed to the repo still show via the youtube manifest.)
+  if (hasRedis()) {
+    return createYouTubeStorage([redisBackend()], (backend, operation, error) => {
+      console.error(`YouTube ${operation} failed (${backend}):`, error)
+    })
+  }
+
   const backends: YouTubeBackend[] = []
 
   // A YouTube entry is a small JSON record, not an uploaded video. Prefer
