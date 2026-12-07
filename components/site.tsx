@@ -4,9 +4,9 @@ import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 
-import { WA_LINK, PHONE, PHONE_DISPLAY, EMAIL, waHref, TIKTOK, TIKTOK_HANDLE, INSTAGRAM, INSTAGRAM_HANDLE } from "@/lib/contact"
+import { WA_LINK, PHONE, PHONE_DISPLAY, EMAIL, waHref, TIKTOK, TIKTOK_HANDLE, INSTAGRAM, INSTAGRAM_HANDLE, UPWORK } from "@/lib/contact"
 
-export { WA_LINK, PHONE, PHONE_DISPLAY, EMAIL, waHref, TIKTOK, TIKTOK_HANDLE, INSTAGRAM, INSTAGRAM_HANDLE }
+export { WA_LINK, PHONE, PHONE_DISPLAY, EMAIL, waHref, TIKTOK, TIKTOK_HANDLE, INSTAGRAM, INSTAGRAM_HANDLE, UPWORK }
 
 export function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -36,6 +36,15 @@ export function TikTokIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
       <path d="M16.5 3c.3 2.1 1.5 3.4 3.5 3.6v2.3c-1.2.1-2.3-.3-3.5-1v5.5c0 4.6-3.6 6.8-6.7 5.6a4.9 4.9 0 0 1-3-5.9 4.9 4.9 0 0 1 5.6-3.6v2.5c-.4-.1-.8-.2-1.2-.2a2.4 2.4 0 0 0-.5 4.7c1.4.3 2.7-.6 2.7-2.1V3h2.6Z" />
+    </svg>
+  )
+}
+
+/** Simple "up" monogram for the Upwork profile link. */
+export function UpworkIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <text x="12" y="16.5" textAnchor="middle" fontSize="14" fontWeight="800" fontFamily="Arial, Helvetica, sans-serif" fill="currentColor">up</text>
     </svg>
   )
 }
@@ -184,12 +193,12 @@ export const ORDER_POLICIES = [
     body: "Every project is different. We tell you exactly how many hours or days yours will take before we start.",
   },
   {
-    title: "No refunds",
-    body: "All payments are final. Please browse our portfolio first to make sure our style is right for you.",
+    title: "Two rounds of revisions",
+    body: "Every project includes two rounds of revisions. If the first batch misses your brief, we redo it.",
   },
   {
-    title: "Our portfolio is our proof",
-    body: "The work on this site is our proof of work. If the style you want isn't there yet, ask us and we'll show you a matching example.",
+    title: "Want a style you don't see here?",
+    body: "Ask us and we'll show you a matching example before you commit.",
   },
 ]
 
@@ -225,7 +234,7 @@ export function CtaBand({ title, subtitle }: { title: string; subtitle: string }
         </p>
 
         <div className="mx-auto mt-10 max-w-3xl border-t border-neutral-200 pt-8 text-left">
-          <p className="text-center text-xs font-semibold uppercase tracking-wide text-neutral-500">Good to know before you order</p>
+          <p className="text-center text-xs font-semibold uppercase tracking-wide text-neutral-500">What every project includes</p>
           <dl className="mt-5 grid gap-5 sm:grid-cols-3">
             {ORDER_POLICIES.map((p) => (
               <div key={p.title}>
@@ -262,6 +271,11 @@ export function Footer() {
                 {EMAIL}
               </a>
             </li>
+            <li>
+              <a href={UPWORK} target="_blank" rel="noopener" className="font-semibold text-white hover:text-brand">
+                Hire me on Upwork →
+              </a>
+            </li>
             <li className="flex items-center gap-4 pt-2">
               <a
                 href={TIKTOK}
@@ -281,10 +295,19 @@ export function Footer() {
               >
                 <InstagramIcon className="h-4 w-4" />
               </a>
+              <a
+                href={UPWORK}
+                target="_blank"
+                rel="noopener"
+                aria-label="Hire MAYOWA on Upwork"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 transition hover:border-white/40 hover:text-white"
+              >
+                <UpworkIcon className="h-5 w-5" />
+              </a>
             </li>
           </ul>
         </div>
-        <p className="mt-9 text-xs text-white/40">© 2026 MAYOWA · AI UGC video · Image generation · Website design</p>
+        <p className="mt-9 text-xs text-white/40">© 2026 MAYOWA · AI video generating &amp; editing · Image generation · Website design</p>
       </div>
     </footer>
   )

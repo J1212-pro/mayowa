@@ -4,13 +4,14 @@ import { ShaderBackground } from "@/components/ui/shader-background"
 import { HeroCharacter } from "@/components/hero-character"
 import { HeroTitle } from "@/components/hero-title"
 import { StandaloneVideoCard } from "@/components/video-card"
+import { ClientProof } from "@/components/client-proof"
 import { listVideos } from "@/lib/media"
 import { listPosts } from "@/lib/blog"
 import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/site"
 
 // Cached for speed; refreshed automatically after admin changes (and every 5 min).
 export const revalidate = 300
-import { waHref, PHONE, PHONE_DISPLAY, EMAIL, TIKTOK, INSTAGRAM } from "@/lib/contact"
+import { waHref, PHONE, PHONE_DISPLAY, EMAIL, TIKTOK, INSTAGRAM, UPWORK } from "@/lib/contact"
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -30,7 +31,7 @@ const organizationSchema = {
   url: `${SITE_URL}/`,
   description: "AI UGC video, AI product imagery and websites for brands.",
   email: EMAIL,
-  sameAs: [TIKTOK, INSTAGRAM],
+  sameAs: [TIKTOK, INSTAGRAM, UPWORK],
 }
 import {
   Nav,
@@ -45,7 +46,7 @@ import {
 const services = [
   {
     icon: "video",
-    title: "AI UGC Video",
+    title: "AI Video Generating & Editing",
     body: "Creator-style videos for TikTok, Reels, and ads: hooks scripted, talent generated, cuts delivered ready to post. New batches every week.",
   },
   {
@@ -116,12 +117,12 @@ export default async function Home() {
         <div className="relative mx-auto grid max-w-6xl items-end gap-10 px-6 pt-16 md:min-h-[640px] md:grid-cols-[1.05fr_0.95fr]">
           <div className="pb-16 pt-6 md:pb-20">
             <span className="mb-5 inline-block rounded-full bg-white px-4 py-1.5 text-xs font-semibold tracking-wide text-neutral-950">
-              AI UGC Studio
+              AI Video Generating &amp; Editing
             </span>
             <HeroTitle />
             <p className="mt-6 max-w-md text-lg text-white/70">
-              MAYOWA creates AI UGC videos, product imagery, and websites for brands that need to post every day,
-              without shoots, creators, or studios.
+              MAYOWA generates and edits AI videos for brands: UGC ads, product videos, and promo cuts, plus product
+              imagery and websites. No shoots, creators, or studios.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
@@ -157,7 +158,7 @@ export default async function Home() {
               What We Do
             </span>
             <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
-              Content in every format your brand needs
+              AI video generating &amp; editing, done for you
             </h2>
             <p className="mt-4 text-white/60">
               AI does the volume, we do the taste. Everything is human-reviewed before it reaches you.
@@ -211,6 +212,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <ClientProof />
 
       {/* How it works */}
       <section id="how" className="px-6 py-24 pt-0">

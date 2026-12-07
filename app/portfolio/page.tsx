@@ -1,4 +1,5 @@
 import { Nav, Footer, WaFloat, CtaBand } from "@/components/site"
+import { ClientProof } from "@/components/client-proof"
 import { VideoGrid } from "@/components/video-grid"
 import { ImageGallery } from "@/components/image-gallery"
 import { listVideos, loadProducts } from "@/lib/media"
@@ -77,6 +78,8 @@ export default async function PortfolioPage() {
           <ImageGallery products={products} onLight />
         </div>
       </section>
+
+      <ClientProof />
 
       <CtaBand
         title="One brief. A month of content."
