@@ -48,3 +48,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# drop folder for raw portfolio videos (processed copies go to public/portfolio)
+/new-videos
