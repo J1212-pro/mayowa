@@ -189,8 +189,8 @@ export function Nav({ active }: { active?: "portfolio" | "images" }) {
 
 export const ORDER_POLICIES = [
   {
-    title: "Delivery time per project",
-    body: "Every project is different. We tell you exactly how many hours or days yours will take before we start.",
+    title: "A clear quote before we start",
+    body: "Every task is priced on its own. Tell us what you need and we send you the price and how many hours or days it will take, before any work begins.",
   },
   {
     title: "Two rounds of revisions",

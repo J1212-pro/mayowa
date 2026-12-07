@@ -83,7 +83,7 @@ export default async function PortfolioPage() {
 
       <CtaBand
         title="One brief. A month of content."
-        subtitle="Send your product and your goal on WhatsApp (a voice note works) and we'll tell you exactly how long your project will take."
+        subtitle="Send your product and your goal on WhatsApp (a voice note works) and we'll send you a quote: the price and exactly how long it will take."
       />
 
       <Footer />
