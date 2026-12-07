@@ -5,6 +5,9 @@ import { HeroCharacter } from "@/components/hero-character"
 import { HeroTitle } from "@/components/hero-title"
 import { StandaloneVideoCard } from "@/components/video-card"
 import { ClientProof } from "@/components/client-proof"
+import { Pricing } from "@/components/pricing"
+import { Faq, FAQS } from "@/components/faq"
+import { QuoteForm } from "@/components/quote-form"
 import { listVideos } from "@/lib/media"
 import { listPosts } from "@/lib/blog"
 import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/site"
@@ -101,6 +104,12 @@ function ServiceIcon({ kind }: { kind: string }) {
   )
 }
 
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+}
+
 export default async function Home() {
   const [videos, posts] = await Promise.all([listVideos(), listPosts()])
   const teaser = videos.slice(0, 3)
@@ -108,6 +117,7 @@ export default async function Home() {
   return (
     <div className="flex-1">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }} />
       <Nav />
 
       {/* Lightweight CSS hero background */}
@@ -250,6 +260,12 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      <Pricing />
+
+      <QuoteForm />
+
+      <Faq />
 
       {/* Latest from the blog */}
       {latestPosts.length > 0 && (

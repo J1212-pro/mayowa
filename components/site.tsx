@@ -99,6 +99,7 @@ export function Nav({ active }: { active?: "portfolio" | "images" }) {
     { href: "/portfolio", label: "Portfolio", current: active === "portfolio" },
     { href: "/portfolio#images", label: "AI Images", current: false },
     { href: "/#how", label: "How it works", current: false },
+    { href: "/#prices", label: "Prices", current: false },
     { href: "/blog", label: "Blog", current: false },
   ]
 
@@ -190,7 +191,7 @@ export function Nav({ active }: { active?: "portfolio" | "images" }) {
 export const ORDER_POLICIES = [
   {
     title: "A clear quote before we start",
-    body: "Every task is priced on its own. Tell us what you need and we send you the price and how many hours or days it will take, before any work begins.",
+    body: "Starting prices are on our Prices section. Tell us the task and we send you the exact price and how many hours or days it will take, before any work begins.",
   },
   {
     title: "Two rounds of revisions",
