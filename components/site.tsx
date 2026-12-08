@@ -307,7 +307,7 @@ export function Footer() {
             </li>
           </ul>
         </div>
-        <p className="mt-9 text-xs text-white/40">© 2026 MAYOWA · AI video generating &amp; editing · Image generation · Website design</p>
+        <p className="mt-9 text-xs text-white/40">© 2026 MAYOWA · AI video generating &amp; editing · 4K product images · Website design</p>
       </div>
     </footer>
   )

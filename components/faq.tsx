@@ -3,7 +3,7 @@
 export const FAQS = [
   {
     q: "What kind of videos do you make?",
-    a: "AI UGC ads, product videos, story ads and promo cuts, in vertical 9:16 for TikTok, Reels and Shorts or landscape 16:9. We also make AI product images and websites.",
+    a: "AI UGC ads, short dramas, AI films, book trailers, motion graphics, 3D animation, product videos and reveals, in vertical 9:16 for TikTok, Reels and Shorts or landscape 16:9. We also make 4K product images, social media posts and websites.",
   },
   {
     q: "How much does a video cost?",

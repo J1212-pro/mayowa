@@ -53,7 +53,7 @@ export async function generatePost(): Promise<BlogPost> {
   const existingTitles = existing.map((p) => p.title)
   const linkTargets = existing.slice(0, 5).map((p) => `- /blog/${p.slug} ("${p.title}")`)
 
-  const prompt = `You write the weekly blog for MAYOWA (mayowaai.online), an AI content studio that sells three services: AI UGC video creation (creator-style ads without creators), AI product image generation (product shots without photoshoots), and website design. Audience: small business owners, e-commerce brands, and marketers who want more content with less budget.
+  const prompt = `You write the weekly blog for MAYOWA (mayowaai.online), an AI content studio whose main service is AI video generating and editing: AI UGC ads (creator-style ads without creators), short dramas, AI filmmaking, book trailers, motion graphics, 3D animation, and product videos and reveals. It also makes 4K AI product images (product shots without photoshoots), social media posts, and websites. Audience: small business owners, e-commerce brands, and marketers who want more content with less budget.
 
 Write one blog post that connects something currently relevant to the value of AI-generated content for brands. It must be genuinely useful (actionable tips, concrete examples, honest tradeoffs), not an ad — but naturally position AI UGC/imagery as the practical answer where it fits.
 
