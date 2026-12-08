@@ -97,7 +97,7 @@ export function Nav({ active }: { active?: "portfolio" | "images" }) {
   const links = [
     { href: "/#services", label: "Services", current: false },
     { href: "/portfolio", label: "Portfolio", current: active === "portfolio" },
-    { href: "/portfolio#images", label: "AI Images", current: false },
+    { href: "/portfolio#images", label: "4K Product Images", current: false },
     { href: "/#prices", label: "Prices", current: false },
     { href: "/blog", label: "Blog", current: false },
   ]

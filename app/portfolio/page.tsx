@@ -63,12 +63,12 @@ export default async function PortfolioPage() {
         <VideoGrid videos={videos} youtubeVideos={youtubeVideos} />
       </section>
 
-      {/* AI Image Generation — contrasting white section */}
+      {/* 4K Product Images: contrasting white section */}
       <section id="images" className="bg-white px-6 py-24 text-neutral-950">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto mb-12 max-w-xl text-center">
             <span className="mb-5 inline-block rounded-full bg-neutral-950 px-4 py-1.5 text-xs font-semibold tracking-wide text-white">
-              AI Image Generation
+              4K Product Images
             </span>
             <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Products shot without a studio</h2>
             <p className="mt-4 text-neutral-600">
