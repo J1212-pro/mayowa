@@ -5,6 +5,7 @@ import { HeroCharacter } from "@/components/hero-character"
 import { HeroTitle } from "@/components/hero-title"
 import { StandaloneVideoCard } from "@/components/video-card"
 import { ClientProof } from "@/components/client-proof"
+import { About } from "@/components/about"
 import { Pricing } from "@/components/pricing"
 import { Faq, FAQS } from "@/components/faq"
 import { QuoteForm } from "@/components/quote-form"
@@ -224,6 +225,8 @@ export default async function Home() {
       </section>
 
       <ClientProof />
+
+      <About />
 
       {/* How it works */}
       <section id="how" className="px-6 py-24 pt-0">

@@ -98,7 +98,6 @@ export function Nav({ active }: { active?: "portfolio" | "images" }) {
     { href: "/#services", label: "Services", current: false },
     { href: "/portfolio", label: "Portfolio", current: active === "portfolio" },
     { href: "/portfolio#images", label: "AI Images", current: false },
-    { href: "/#how", label: "How it works", current: false },
     { href: "/#prices", label: "Prices", current: false },
     { href: "/blog", label: "Blog", current: false },
   ]
